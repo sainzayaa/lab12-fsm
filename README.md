@@ -39,3 +39,30 @@ stateDiagram-v2
 ```
 
 Шилжилтийн тоо: 13 (IDLE 4, READY 5, SOLD_OUT 4) + эхлэлийн 2. 3 төлөв x 4 event = 12, READY + turnCrank нь guard-аараа хоёр шилжилт ([gumballs > 1] -> IDLE, [gumballs == 1] -> SOLD_OUT) болохоор 13 болно. refill(n <= 0) нь бүх төлөвт өөрчлөлтгүй, false буцаана (диаграмд тусад нь зураагүй, хүснэгтэд нэг мөрөөр тэмдэглэнэ). Үл тоомсорлогдох шилжилтүүдийг (өөр рүүгээ буцах) бүгдийг нь зурсан.
+## B: Шилжилт бүрийн тест
+
+Тест файл: `src/test/java/mn/edu/must/sqat/GumballMachineTest.java`. Гаралт: `results/mvn-test-B.txt` (`Tests run: 19, Failures: 0, Errors: 0, Skipped: 0`).
+
+| # | Шилжилт | Тест |
+|---|---------|------|
+| 0a | [*] → IDLE (n > 0) | `init_positiveGumballs_goesToIdle` |
+| 0b | [*] → SOLD_OUT (n == 0) | `init_zeroGumballs_goesToSoldOut` |
+| - | new GumballMachine(n < 0) → exception | `init_negativeGumballs_throws` |
+| 1 | IDLE → READY : insertCoin | `idle_insertCoin_goesToReady` |
+| 2 | IDLE → IDLE : ejectCoin | `idle_ejectCoin_isIgnored` |
+| 3 | IDLE → IDLE : turnCrank | `idle_turnCrank_isIgnored` |
+| 4 | IDLE → IDLE : refill(n > 0) | `idle_refill_addsGumballs_staysIdle` |
+| 5 | READY → READY : insertCoin | `ready_insertCoin_isIgnored_extraCoinReturned` |
+| 6 | READY → IDLE : ejectCoin | `ready_ejectCoin_goesToIdle` |
+| 7 | READY → IDLE : turnCrank [gumballs > 1] | `ready_turnCrank_withMoreThanOneGumball_goesToIdle` |
+| 8 | READY → SOLD_OUT : turnCrank [gumballs == 1] | `ready_turnCrank_withExactlyOneGumball_goesToSoldOut` |
+| 9 | READY → READY : refill(n > 0) | `ready_refill_addsGumballs_staysReady` |
+| 10 | SOLD_OUT → SOLD_OUT : insertCoin | `soldOut_insertCoin_isIgnored_coinReturned` |
+| 11 | SOLD_OUT → SOLD_OUT : ejectCoin | `soldOut_ejectCoin_isIgnored` |
+| 12 | SOLD_OUT → SOLD_OUT : turnCrank | `soldOut_turnCrank_isIgnored` |
+| 13 | SOLD_OUT → IDLE : refill(n > 0) | `soldOut_refill_goesToIdle` |
+| - | refill(n <= 0) IDLE / READY / SOLD_OUT | `idle_refillNonPositive_isIgnored`, `ready_refillNonPositive_isIgnored`, `soldOut_refillNonPositive_isIgnored` |
+
+13 шилжилт + 2 эхлэл + 1 exception + 3 refill(n <= 0) = 19 тест.
+
+**Юу батлав:** диаграмм дээрх шилжилт бүр дор хаяж нэг тестээр хэмжигдсэн, тест бүр төлөв, буцаах утга, бохийн тоо, dispensed-ийг шалгасан. **Юу батлаж чадахгүй:** тест нь зөвхөн сонгосон нэг замыг шалгана. Олон үйлдлийн дараалал (жишээ нь сүүлийн бохь гарсны дараах төлөв) болон төлөв бүрт үргэлж биелэх invariant-ыг энэ 19 тест нотлохгүй.
