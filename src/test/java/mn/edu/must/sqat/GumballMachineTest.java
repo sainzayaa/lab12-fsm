@@ -184,4 +184,14 @@ class GumballMachineTest {
         assertEquals(State.SOLD_OUT, m.getState());
         assertEquals(0, m.getGumballs());
     }
+
+    // ---- Regression: model checker (хэсэг C) олсон алдаа ----
+
+    @Test
+    void regression_lastGumball_leavesNoCoinInSoldOut() {
+        GumballMachine m = ready(1);
+        assertTrue(m.turnCrank());
+        assertEquals(State.SOLD_OUT, m.getState());
+        assertFalse(m.hasCoin());   // I3: hasCoin <=> state == READY
+    }
 }

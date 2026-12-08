@@ -94,3 +94,11 @@ stateDiagram-v2
 **B-ийн 19 тест яагаад үүнийг олсонгүй:** `ready_turnCrank_withExactlyOneGumball_goesToSoldOut` тест төлөв, бохийн тоо, dispensed-ийг шалгасан боловч `hasCoin`-ийг шалгаагүй. Шилжилт бүр "хамрагдсан" ч assert дутуу байсан тул coverage өндөр ч алдаа үлдсэн.
 
 **Хязгаар:** `initial=3` дээр гүн 5 хүртэл эсрэг жишээ олдсонгүй. Гэхдээ энэ нь алдаа байхгүй гэсэн үг биш. Тэнд алдаа гарахад 3 удаа зоос хийж эргүүлэх буюу 6 event хэрэгтэй, гүн 5 түүнд хүрэхгүй. Хязгаартай шалгалт нь зөвхөн хязгаарынхаа дотор баталгаа өгнө.
+
+## D: Regression тест ба засвар
+
+### D1: Алдааг барьдаг тест (засахаас өмнө, улаан)
+
+`GumballMachineTest`-д `regression_lastGumball_leavesNoCoinInSoldOut` тест нэмсэн. Сүүлийн бохийг гаргасны дараа `SOLD_OUT` төлөвт `hasCoin == false` байхыг шалгана (C-ийн эсрэг жишээ `[insertCoin, turnCrank]` (initial=1)-тэй ижил).
+
+Энэ commit-д `src/main` өөрчлөгдөөгүй. Гаралт: `results/mvn-test-regression-red.txt`: `Tests run: 21, Failures: 2` (regression тест ба `ExplorerTest.exploreAllSequences`), `BUILD FAILURE`.
